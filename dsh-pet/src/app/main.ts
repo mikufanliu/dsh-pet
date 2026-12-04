@@ -20,6 +20,7 @@ import { packageVersion } from '../standalone/check.ts';
 import { createStandaloneContext, type RegisteredRoute } from '../standalone/context.ts';
 import { configPathsFor } from '../standalone/options.ts';
 import { createRequestSecurity } from '../standalone/request-security.ts';
+import { writeStandaloneRuntime } from '../standalone/runtime-state.ts';
 
 import { installDesktopAuth, type DesktopSession } from './desktop-auth.ts';
 import { startRouter } from './router.ts';
@@ -137,6 +138,18 @@ async function boot(): Promise<void> {
   const origin = `http://127.0.0.1:${port}`;
   log(`本机服务 ${origin}`);
 
+  let releaseRuntime: () => void = () => {};
+  try {
+    releaseRuntime = writeStandaloneRuntime(dshHomeDir(), {
+      port,
+      token: security.token,
+      settingsUrl: security.authenticatedUrl(origin),
+      pluginRoot: packageRoot,
+    });
+  } catch (error) {
+    log(`写入 standalone-runtime.json 失败（不影响运行）：${error instanceof Error ? error.message : String(error)}`);
+  }
+
   // 先把「我自己就是应用」告诉插件，再 apply：apply 内部据此短路 spawn 与下载
   process.env.DSH_PET_IN_PROCESS = '1';
   process.env.DSH_PET_APP_MODE = '1';
@@ -186,6 +199,11 @@ async function boot(): Promise<void> {
     void ai.dispose();
     void context.dispose().catch(() => undefined);
     void server.close().catch(() => undefined);
+    try {
+      releaseRuntime();
+    } catch {
+      /* 忽略退出时清理失败 */
+    }
   });
 }
 
