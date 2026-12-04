@@ -53,6 +53,15 @@ win:
 
 # Linux 与 Windows 同构：只出解包目录（绿色包），分发时整个压成 tar.gz。
 # 必须用 tar 而不是 zip：zip 不保留 Unix 权限位，解压后 `dsh-pet` 没有 +x，用户只会看到「双击没反应」。
+mac:
+  icon: scripts/packaging/icon.icns
+  category: public.app-category.utilities
+  target:
+    - dir
+  identity: null
+  extendInfo:
+    LSUIElement: true
+
 linux:
   icon: assets/logo.png
   category: Utility

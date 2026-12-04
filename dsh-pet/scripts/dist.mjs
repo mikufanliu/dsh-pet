@@ -58,6 +58,11 @@ function resolveElectronDist() {
 /** 支持出包的平台：electron-builder 旗标、解包目录名，以及打包后需要补可执行位的入口。 */
 const PLATFORMS = {
   win32: { flag: '--win', unpacked: 'win-unpacked', executables: [] },
+  darwin: {
+    flag: '--mac',
+    unpacked: process.arch === 'arm64' ? 'mac-arm64' : 'mac',
+    executables: [],
+  },
   // extraFiles 拷进来的启动脚本、桌面启动器与 Electron 二进制都要保证可执行，否则用户解压后跑不起来。
   linux: {
     flag: '--linux',
